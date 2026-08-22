@@ -1,3 +1,14 @@
+# 1.6.0 (2026-08-22)
+
+## New features
+
+* Rebranded the application to **FetchMax** (maintained by Kyrin, forked from Otiel's BandcampDownloader). The app name, window title (now includes the version), About panel and assembly metadata reflect the new name.
+* Added a new option `Open downloads folder when finished` that opens the downloads folder when downloads complete. If the folder is already open in Explorer, the existing window is brought to the front instead of opening a duplicate.
+
+## Bug fixes
+
+* Fixed the application crashing when downloading a song. The downloader library reports failures through its `DownloadFileCompleted` event instead of throwing, so failed downloads were being treated as successful and then crashed while writing tags. Failures are now detected, retried and logged, and tag writing errors are handled gracefully.
+
 # 1.5.2 (2025-12-01)
 
 ## Improvements
