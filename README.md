@@ -1,14 +1,18 @@
-<h1 align="center"><img alt="Icon" src="docs/images/Cloud.png"> Bandcamp Downloader</h1>
+<h1 align="center"><img alt="Icon" src="docs/images/Cloud.png"> FetchMax</h1>
+
+<p align="center"><strong>FetchMax</strong> — a Bandcamp album downloader. Maintained by <strong>Kyrin</strong>, forked from <a href="https://github.com/Otiel/BandcampDownloader">Otiel's BandcampDownloader</a>.</p>
 
 <p align="center">
-    <a href="https://github.com/Otiel/BandcampDownloader/releases/latest"><img alt="Download" src="docs/images/DownloadButton.png"></a>
+    <a href="https://github.com/redevdevelopers/FetchMax/releases/latest"><img alt="Download" src="docs/images/DownloadButton.png"></a>
 </p>
 
-[![Workflow status](https://github.com/Otiel/BandcampDownloader/actions/workflows/dotnet.yml/badge.svg?branch=master)](https://github.com/Otiel/BandcampDownloader/actions/workflows/dotnet.yml) [![Translation status](https://hosted.weblate.org/widgets/bandcampdownloader/-/bandcampdownloader/svg-badge.svg)](https://hosted.weblate.org/engage/bandcampdownloader/)
+[![Workflow status](https://github.com/redevdevelopers/FetchMax/actions/workflows/dotnet.yml/badge.svg?branch=main)](https://github.com/redevdevelopers/FetchMax/actions/workflows/dotnet.yml) [![Translation status](https://hosted.weblate.org/widgets/bandcampdownloader/-/bandcampdownloader/svg-badge.svg)](https://hosted.weblate.org/engage/bandcampdownloader/)
 
 ## Description
 
-BandcampDownloader is a Windows application that helps downloading albums from [bandcamp.com](https://bandcamp.com) by retrieving the 128 kbps MP3 files streamed on the website. It aims to ease the life of those who prefer to listen to music on their favorite player rather than on their web browser, but offers only what is already freely available on Bandcamp.
+FetchMax is a Windows application that downloads albums from [bandcamp.com](https://bandcamp.com) by retrieving the 128 kbps MP3 files streamed on the website. It aims to ease the life of those who prefer to listen to music on their favorite player rather than on their web browser, but offers only what is already freely available on Bandcamp.
+
+FetchMax is a fork of [Otiel's BandcampDownloader](https://github.com/Otiel/BandcampDownloader), maintained by Kyrin.
 
 ## Features
 
@@ -41,13 +45,13 @@ You can help translating the application by going to the [Weblate project](https
 
 ## License
 
-BandcampDownloader is licensed under the MIT license - see the [LICENSE](LICENSE) file for details.
+FetchMax is licensed under the MIT license - see the [LICENSE](LICENSE) file for details.
 
 ## Credits
 
 Some icons by [Yusuke Kamiyamane](http://p.yusukekamiyamane.com) licensed under a [Creative Commons Attribution 3.0 License](https://creativecommons.org/licenses/by/3.0).
 
-The list of open-source libraries used by BandcampDownloader can be found on the [dependency graph](https://github.com/Otiel/BandcampDownloader/network/dependencies).
+The list of open-source libraries used by FetchMax can be found on the [dependency graph](https://github.com/redevdevelopers/FetchMax/network/dependencies).
 
 ## Piracy
 
