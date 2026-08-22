@@ -272,7 +272,14 @@ internal sealed class DownloadManager : IDownloadManager
         {
             cancellationToken.ThrowIfCancellationRequested();
 
+            if (track.Path == null)
+            {
+                throw new InvalidOperationException("Track path is null");
+            }
+
             var downloadService = new DownloadService();
+            var downloadSucceeded = false;
+            Exception downloadError = null;
 
             // Update progress bar when downloading
             downloadService.DownloadProgressChanged += (_, args) =>
@@ -280,24 +287,35 @@ internal sealed class DownloadManager : IDownloadManager
                 currentFile.BytesReceived = args.ReceivedBytesSize;
             };
 
+            // The Downloader library does not throw when a download fails or is cancelled:
+            // it reports the outcome through the DownloadFileCompleted event instead.
+            downloadService.DownloadFileCompleted += (_, args) =>
+            {
+                downloadError = args.Error;
+                downloadSucceeded = args.Error == null && !args.Cancelled;
+            };
+
             // Start download
             try
             {
-                if (track.Path == null)
-                {
-                    throw new InvalidOperationException("Track path is null");
-                }
-
                 DownloadProgressChanged?.Invoke(this, new DownloadProgressChangedArgs($"Downloading track \"{track.Title}\" from url: {track.Mp3Url}", DownloadProgressChangedLevel.VerboseInfo));
                 await downloadService.DownloadFileTaskAsync(track.Mp3Url, track.Path, cancellationToken).ConfigureAwait(false);
                 cancellationToken.ThrowIfCancellationRequested(); // See https://github.com/bezzad/Downloader/issues/203
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                downloadError = ex;
+                downloadSucceeded = false;
+            }
+
+            if (downloadSucceeded)
+            {
                 trackDownloaded = true;
                 DownloadProgressChanged?.Invoke(this, new DownloadProgressChangedArgs($"Downloaded track \"{track.Title}\" from url: {track.Mp3Url}", DownloadProgressChangedLevel.VerboseInfo));
             }
-            catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.TooManyRequests)
+            else
             {
-                // Connection closed probably because no response from Bandcamp
-                _logger.Error(ex);
+                _logger.Error(downloadError, "Unable to download track \"{0}\" from album \"{1}\"", Path.GetFileName(track.Path), album.Title);
 
                 if (tries + 1 < _userSettings.DownloadMaxTries)
                 {
@@ -314,8 +332,16 @@ internal sealed class DownloadManager : IDownloadManager
                 if (_userSettings.ModifyTags ||
                     (_userSettings.SaveCoverArtInTags && artwork != null))
                 {
-                    _tagService.SaveTagsInTrack(track, album, artwork, cancellationToken);
-                    DownloadProgressChanged?.Invoke(this, new DownloadProgressChangedArgs($"Tags saved for track \"{Path.GetFileName(track.Path)}\" from album \"{album.Title}\"", DownloadProgressChangedLevel.VerboseInfo));
+                    try
+                    {
+                        _tagService.SaveTagsInTrack(track, album, artwork, cancellationToken);
+                        DownloadProgressChanged?.Invoke(this, new DownloadProgressChangedArgs($"Tags saved for track \"{Path.GetFileName(track.Path)}\" from album \"{album.Title}\"", DownloadProgressChangedLevel.VerboseInfo));
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.Error(ex, "Unable to save tags for track \"{0}\" from album \"{1}\"", Path.GetFileName(track.Path), album.Title);
+                        DownloadProgressChanged?.Invoke(this, new DownloadProgressChangedArgs($"Unable to save tags for track \"{Path.GetFileName(track.Path)}\" from album \"{album.Title}\": {ex.Message}", DownloadProgressChangedLevel.Error));
+                    }
                 }
 
                 // Note the file as downloaded
@@ -361,11 +387,21 @@ internal sealed class DownloadManager : IDownloadManager
             cancellationToken.ThrowIfCancellationRequested();
 
             var downloadService = new DownloadService();
+            var artworkDownloadSucceeded = false;
+            Exception artworkDownloadError = null;
 
             // Update progress bar when downloading
             downloadService.DownloadProgressChanged += (_, args) =>
             {
                 currentFile.BytesReceived = args.ReceivedBytesSize;
+            };
+
+            // The Downloader library does not throw when a download fails or is cancelled:
+            // it reports the outcome through the DownloadFileCompleted event instead.
+            downloadService.DownloadFileCompleted += (_, args) =>
+            {
+                artworkDownloadError = args.Error;
+                artworkDownloadSucceeded = args.Error == null && !args.Cancelled;
             };
 
             // Start download
@@ -376,15 +412,28 @@ internal sealed class DownloadManager : IDownloadManager
                 await using var artworkStream = await downloadService.DownloadFileTaskAsync(album.ArtworkUrl, cancellationToken).ConfigureAwait(false);
                 cancellationToken.ThrowIfCancellationRequested(); // See https://github.com/bezzad/Downloader/issues/203
 
-                artwork = await artworkStream.ToArrayAsync(cancellationToken).ConfigureAwait(false);
-                artworkDownloaded = true;
+                if (artworkDownloadSucceeded && artworkStream != null)
+                {
+                    artwork = await artworkStream.ToArrayAsync(cancellationToken).ConfigureAwait(false);
+                    artworkDownloaded = true;
+                }
             }
-            catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.TooManyRequests)
+            catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                // Connection closed probably because no response from Bandcamp
-                _logger.Error(ex);
+                artworkDownloadError = ex;
+                artworkDownloadSucceeded = false;
+            }
 
-                if (tries < _userSettings.DownloadMaxTries)
+            if (artworkDownloaded)
+            {
+                currentFile.Downloaded = true;
+                DownloadProgressChanged?.Invoke(this, new DownloadProgressChangedArgs($"Downloaded artwork for album \"{album.Title}\"", DownloadProgressChangedLevel.IntermediateSuccess));
+            }
+            else
+            {
+                _logger.Error(artworkDownloadError, "Unable to download artwork for album \"{0}\"", album.Title);
+
+                if (tries + 1 < _userSettings.DownloadMaxTries)
                 {
                     DownloadProgressChanged?.Invoke(this, new DownloadProgressChangedArgs($"Unable to download artwork for album \"{album.Title}\". Try {tries + 1} of {_userSettings.DownloadMaxTries}", DownloadProgressChangedLevel.Warning));
                 }
@@ -392,12 +441,6 @@ internal sealed class DownloadManager : IDownloadManager
                 {
                     DownloadProgressChanged?.Invoke(this, new DownloadProgressChangedArgs($"Unable to download artwork for album \"{album.Title}\". Hit max retries of {_userSettings.DownloadMaxTries}", DownloadProgressChangedLevel.Error));
                 }
-            }
-
-            if (artworkDownloaded)
-            {
-                currentFile.Downloaded = true;
-                DownloadProgressChanged?.Invoke(this, new DownloadProgressChangedArgs($"Downloaded artwork for album \"{album.Title}\"", DownloadProgressChangedLevel.IntermediateSuccess));
             }
 
             tries++;

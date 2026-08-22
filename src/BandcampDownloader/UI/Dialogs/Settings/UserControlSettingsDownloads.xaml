@@ -10,7 +10,7 @@
     Width="410 "
     Height="90"
     lex:LocalizeDictionary.DesignCulture="en"
-    lex:ResxLocalizationProvider.DefaultAssembly="BandcampDownloader"
+    lex:ResxLocalizationProvider.DefaultAssembly="FetchMax"
     lex:ResxLocalizationProvider.DefaultDictionary="Resources"
     d:DataContext="{d:DesignInstance settings:IUserSettings}"
     KeyboardNavigation.TabNavigation="Local"

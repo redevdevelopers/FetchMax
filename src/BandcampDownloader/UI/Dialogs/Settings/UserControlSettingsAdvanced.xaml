@@ -12,7 +12,7 @@
     Width="410"
     Height="140"
     lex:LocalizeDictionary.DesignCulture="en"
-    lex:ResxLocalizationProvider.DefaultAssembly="BandcampDownloader"
+    lex:ResxLocalizationProvider.DefaultAssembly="FetchMax"
     lex:ResxLocalizationProvider.DefaultDictionary="Resources"
     d:DataContext="{d:DesignInstance settings:IUserSettings}"
     KeyboardNavigation.TabNavigation="Local"
@@ -45,7 +45,7 @@
                 Height="16"
                 Margin="5,0,0,0"
                 RenderOptions.BitmapScalingMode="NearestNeighbor"
-                Source="/BandcampDownloader;component/Resources/ExclamationSmall.png"
+                Source="/FetchMax;component/Resources/ExclamationSmall.png"
                 Stretch="None" />
             <Label
                 x:Name="LabelAdvancedSettingsWarning"

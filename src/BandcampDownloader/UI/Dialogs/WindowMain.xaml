@@ -1,4 +1,4 @@
-<Window
+﻿<Window
     x:Class="BandcampDownloader.UI.Dialogs.WindowMain"
     x:ClassModifier="internal"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -7,17 +7,17 @@
     xmlns:lex="http://wpflocalizeextension.codeplex.com"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:settings="clr-namespace:BandcampDownloader.Settings"
-    Title="Bandcamp Downloader"
+    Title="FetchMax"
     Width="815"
     Height="440"
     MinWidth="815"
     MinHeight="440"
     lex:LocalizeDictionary.DesignCulture="en"
-    lex:ResxLocalizationProvider.DefaultAssembly="BandcampDownloader"
+    lex:ResxLocalizationProvider.DefaultAssembly="FetchMax"
     lex:ResxLocalizationProvider.DefaultDictionary="Resources"
     d:DataContext="{d:DesignInstance settings:IUserSettings}"
     Closing="WindowMain_Closing"
-    Icon="/BandcampDownloader;component/Resources/Cloud.ico"
+    Icon="/FetchMax;component/Resources/Cloud.ico"
     Loaded="WindowMain_Loaded"
     TextOptions.TextFormattingMode="Display"
     WindowStartupLocation="CenterScreen"
@@ -99,15 +99,26 @@
             TabIndex="3"
             ToolTip="{lex:Loc}"
             ToolTipService.ShowDuration="60000" />
+        <CheckBox
+            x:Name="CheckBoxOpenFolderAfterDownload"
+            Margin="0,163,0,0"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Top"
+            Content="{lex:Loc}"
+            IsChecked="{Binding OpenFolderAfterDownload}"
+            IsEnabled="True"
+            TabIndex="4"
+            ToolTip="{lex:Loc}"
+            ToolTipService.ShowDuration="60000" />
         <ProgressBar
             Name="ProgressBar"
             Height="18"
-            Margin="0,163,0,0"
+            Margin="0,183,0,0"
             VerticalAlignment="Top"
             IsTabStop="False" />
         <RichTextBox
             Name="RichTextBoxLog"
-            Margin="0,187,0,30"
+            Margin="0,207,0,30"
             HorizontalScrollBarVisibility="Auto"
             IsReadOnly="True"
             IsReadOnlyCaretVisible="True"
@@ -172,7 +183,7 @@
                 Padding="10,0"
                 Click="ButtonStart_Click"
                 Content="{lex:Loc}"
-                TabIndex="4" />
+                TabIndex="5" />
             <Button
                 x:Name="ButtonStop"
                 Grid.Column="4"
@@ -183,7 +194,7 @@
                 Click="ButtonStop_Click"
                 Content="{lex:Loc}"
                 IsEnabled="False"
-                TabIndex="5" />
+                TabIndex="6" />
             <Button
                 x:Name="ButtonOpenSettingsWindow"
                 Grid.Column="5"
@@ -193,7 +204,7 @@
                 Padding="10,0"
                 Click="ButtonOpenSettingsWindow_Click"
                 Content="{lex:Loc}"
-                TabIndex="6"
+                TabIndex="7"
                 ToolTip="{lex:Loc}" />
         </Grid>
     </Grid>

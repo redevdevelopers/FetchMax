@@ -222,6 +222,12 @@
 
 If not, all tags are unchanged, equivalent to setting "Do not modify" for each tag.</value>
   </data>
+  <data name="checkBoxOpenFolderAfterDownload" xml:space="preserve">
+    <value>Open downloads _folder when finished</value>
+  </data>
+  <data name="checkBoxOpenFolderAfterDownload_ToolTip" xml:space="preserve">
+    <value>Opens the downloads folder when downloads complete. If the folder is already open, it brings the existing window to the front.</value>
+  </data>
   <data name="checkBoxRetrieveFilesSize" xml:space="preserve">
     <value>Retrieve _file size before downloading tracks</value>
   </data>

@@ -10,9 +10,11 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shell;
 using BandcampDownloader.Bandcamp.Download;
+using BandcampDownloader.Core;
 using BandcampDownloader.Core.Logging;
 using BandcampDownloader.Core.Updates;
 using BandcampDownloader.Helpers;
+using BandcampDownloader.IO;
 using BandcampDownloader.Settings;
 using BandcampDownloader.Threading;
 using BandcampDownloader.UI.Dialogs.Settings;
@@ -58,6 +60,8 @@ internal sealed partial class WindowMain
         DataContext = _userSettings;
 
         InitializeComponent();
+
+        Title = $"FetchMax {Constants.APP_VERSION_FORMATTED}";
 
 #if DEBUG
         TextBoxUrls.Text = ""
@@ -123,9 +127,11 @@ internal sealed partial class WindowMain
                 _logger.Info($"Starting download with the following input URLs:{Environment.NewLine}{inputUrls}");
                 await LogAsync("Starting download...", DownloadProgressChangedLevel.Info).ConfigureAwait(false);
 
+                var downloadCompleted = false;
                 try
                 {
                     await StartDownloadAsync(inputUrls, _downloadCts.Token).ConfigureAwait(false);
+                    downloadCompleted = true;
                 }
                 catch (OperationCanceledException)
                 {
@@ -137,6 +143,19 @@ internal sealed partial class WindowMain
                 _lastTotalReceivedBytes = 0;
                 await UpdateControlsStateAsync(false).ConfigureAwait(false);
                 await ModifyMouseCursorAsync(null).ConfigureAwait(false);
+
+                if (downloadCompleted && _userSettings.OpenFolderAfterDownload)
+                {
+                    try
+                    {
+                        FolderOpener.OpenOrFocus(GetDownloadsRootFolder());
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.Error(ex);
+                        await LogAsync("Could not open the downloads folder", DownloadProgressChangedLevel.Error).ConfigureAwait(false);
+                    }
+                }
 
                 if (_userSettings.EnableApplicationSounds)
                 {
@@ -187,6 +206,29 @@ internal sealed partial class WindowMain
             {
                 Mouse.OverrideCursor = cursor;
             }).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Returns the base downloads folder (the part of the downloads path before any {placeholder}).
+    /// </summary>
+    private string GetDownloadsRootFolder()
+    {
+        var path = _userSettings.DownloadsPath;
+
+        var placeholderIndex = path.IndexOf('{');
+        if (placeholderIndex >= 0)
+        {
+            path = path[..placeholderIndex];
+        }
+
+        path = path.Trim();
+
+        if (string.IsNullOrEmpty(path))
+        {
+            path = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
+        }
+
+        return path;
     }
 
     /// <summary>

@@ -7,10 +7,11 @@
 
   <PropertyGroup>
     <!-- Assembly attributes -->
-    <AssemblyTitle>BandcampDownloader</AssemblyTitle>
-    <Description>Application used to download albums from Bandcamp</Description>
-    <Product>BandcampDownloader</Product>
-    <Copyright>ⓒ Otiel $([System.DateTime]::Now.Year)</Copyright>
+    <AssemblyName>FetchMax</AssemblyName>
+    <AssemblyTitle>FetchMax</AssemblyTitle>
+    <Description>FetchMax - music downloader maintained by Kyrin, forked from Otiel's BandcampDownloader</Description>
+    <Product>FetchMax</Product>
+    <Copyright>FetchMax - maintained by Kyrin. Forked from Otiel (BandcampDownloader) $([System.DateTime]::Now.Year)</Copyright>
   </PropertyGroup>
 
   <PropertyGroup>

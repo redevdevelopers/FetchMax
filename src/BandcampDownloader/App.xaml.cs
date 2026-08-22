@@ -55,11 +55,9 @@ internal sealed partial class App
 
     private static void LogAppProperties()
     {
-        _logger.Info("┳┓     ┓          ┳┓       ┓     ┓");
-        _logger.Info("┣┫┏┓┏┓┏┫┏┏┓┏┳┓┏┓  ┃┃┏┓┓┏┏┏┓┃┏┓┏┓┏┫┏┓┏┓");
-        _logger.Info("┻┛┗┻┛┗┗┻┗┗┻┛┗┗┣┛  ┻┛┗┛┗┻┛┛┗┗┗┛┗┻┗┻┗ ┛");
-        _logger.Info("              ┛");
-        _logger.Info($"BandcampDownloader version: {Constants.APP_VERSION_FORMATTED}");
+        _logger.Info("FetchMax - Bandcamp music downloader");
+        _logger.Info("Maintained by Kyrin. Forked from Otiel (BandcampDownloader).");
+        _logger.Info($"FetchMax version: {Constants.APP_VERSION_FORMATTED}");
         _logger.Info($"Framework description: {RuntimeInformation.FrameworkDescription}");
         _logger.Info($"OS architecture: {RuntimeInformation.OSArchitecture}");
         _logger.Info($"OS description: {RuntimeInformation.OSDescription}");

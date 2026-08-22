@@ -206,6 +206,9 @@ public interface IUserSettings
     [Option(DefaultValue = true)]
     bool ModifyTags { get; set; }
 
+    [Option(DefaultValue = true)]
+    bool OpenFolderAfterDownload { get; set; }
+
     [Option(DefaultValue = "{album}")]
     string PlaylistFileNameFormat { get; set; }
 

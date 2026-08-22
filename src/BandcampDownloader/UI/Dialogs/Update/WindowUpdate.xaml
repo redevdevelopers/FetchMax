@@ -16,7 +16,7 @@
     MinWidth="800"
     MinHeight="500"
     lex:LocalizeDictionary.DesignCulture="en"
-    lex:ResxLocalizationProvider.DefaultAssembly="BandcampDownloader"
+    lex:ResxLocalizationProvider.DefaultAssembly="FetchMax"
     lex:ResxLocalizationProvider.DefaultDictionary="Resources"
     Loaded="WindowUpdate_Loaded"
     PreviewKeyDown="WindowUpdate_PreviewKeyDown"
