@@ -7,6 +7,7 @@ using BandcampDownloader.Core.Themes;
 using BandcampDownloader.Core.Updates;
 using BandcampDownloader.Helpers;
 using BandcampDownloader.IO;
+using BandcampDownloader.Music;
 using BandcampDownloader.Net;
 using BandcampDownloader.Settings;
 using BandcampDownloader.UI.Dialogs;
@@ -60,6 +61,9 @@ internal sealed class Container : IContainer
         serviceCollection.AddSingleton<IThemeService, ThemeService>();
         serviceCollection.AddSingleton<ITrackFileService, TrackFileService>();
         serviceCollection.AddSingleton<IUpdatesService, UpdatesService>();
+        serviceCollection.AddSingleton<IMusicProvider, BandcampProvider>();
+        serviceCollection.AddSingleton<IProviderRegistry, ProviderRegistry>();
+        serviceCollection.AddSingleton<IQualityResolver, QualityResolver>();
         serviceCollection.AddSingleton<WindowMain>();
 
         return serviceCollection;

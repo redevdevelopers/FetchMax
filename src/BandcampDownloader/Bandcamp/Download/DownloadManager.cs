@@ -10,6 +10,7 @@ using BandcampDownloader.Audio;
 using BandcampDownloader.Helpers;
 using BandcampDownloader.IO;
 using BandcampDownloader.Model;
+using BandcampDownloader.Music;
 using BandcampDownloader.Settings;
 using Downloader;
 using NLog;
@@ -32,8 +33,7 @@ internal sealed class DownloadManager : IDownloadManager
     private readonly IPlaylistCreator _playlistCreator;
     private readonly ITagService _tagService;
     private readonly ITrackFileService _trackFileService;
-    private readonly IAlbumUrlRetriever _albumUrlRetriever;
-    private readonly IAlbumInfoRetriever _albumInfoRetriever;
+    private readonly IProviderRegistry _providerRegistry;
     private readonly IResilienceService _resilienceService;
     private readonly IImageService _imageService;
     private readonly IUserSettings _userSettings;
@@ -44,19 +44,21 @@ internal sealed class DownloadManager : IDownloadManager
 
     public event DownloadProgressChangedEventHandler DownloadProgressChanged;
 
-    public DownloadManager(IPlaylistCreator playlistCreator, ITagService tagService, IResilienceService resilienceService, ITrackFileService trackFileService, IAlbumUrlRetriever albumUrlRetriever, IAlbumInfoRetriever albumInfoRetriever, IImageService imageService, ISettingsService settingsService)
+    public DownloadManager(IPlaylistCreator playlistCreator, ITagService tagService, IResilienceService resilienceService, ITrackFileService trackFileService, IProviderRegistry providerRegistry, IImageService imageService, ISettingsService settingsService)
     {
         _playlistCreator = playlistCreator;
         _tagService = tagService;
         _resilienceService = resilienceService;
         _trackFileService = trackFileService;
-        _albumUrlRetriever = albumUrlRetriever;
-        _albumInfoRetriever = albumInfoRetriever;
+        _providerRegistry = providerRegistry;
         _imageService = imageService;
         _userSettings = settingsService.GetUserSettings();
 
-        _albumUrlRetriever.DownloadProgressChanged += OnDownloadProgressChanged;
-        _albumInfoRetriever.DownloadProgressChanged += OnDownloadProgressChanged;
+        foreach (var provider in _providerRegistry.All)
+        {
+            provider.DownloadProgressChanged += OnDownloadProgressChanged;
+        }
+
         _trackFileService.DownloadProgressChanged += OnDownloadProgressChanged;
     }
 
@@ -67,11 +69,26 @@ internal sealed class DownloadManager : IDownloadManager
 
     public async Task InitializeAsync(string inputUrls, CancellationToken cancellationToken)
     {
-        var albumsUrls = await _albumUrlRetriever.RetrieveAlbumsUrlsAsync(inputUrls, _userSettings.DownloadArtistDiscography, cancellationToken).ConfigureAwait(false);
-        _albums = await _albumInfoRetriever.GetAlbumsAsync(albumsUrls, cancellationToken).ConfigureAwait(false);
+        var provider = ResolveProvider(inputUrls);
+        _albums = await provider.ResolveAsync(inputUrls, cancellationToken).ConfigureAwait(false);
         _downloadingFiles = await _trackFileService.GetFilesToDownloadAsync(_albums, cancellationToken).ConfigureAwait(false);
 
         _isInitialized = true;
+    }
+
+    private IMusicProvider ResolveProvider(string inputUrls)
+    {
+        var firstLine = inputUrls
+            .Split([Environment.NewLine], StringSplitOptions.RemoveEmptyEntries)
+            .Select(o => o.Trim())
+            .FirstOrDefault(o => !string.IsNullOrEmpty(o));
+
+        if (firstLine != null && Uri.TryCreate(firstLine, UriKind.Absolute, out var url))
+        {
+            return _providerRegistry.ResolveProvider(url);
+        }
+
+        return _providerRegistry.All.First();
     }
 
     public async Task StartDownloadsAsync(CancellationToken cancellationToken)
